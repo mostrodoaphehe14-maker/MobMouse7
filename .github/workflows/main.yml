@@ -14,6 +14,11 @@ jobs:
       - name: Descompactar
         run: unzip -q MobMouse7-android.zip
 
+      - name: Corrigir versões das bibliotecas
+        run: |
+          sed -i 's/libadb-android:2.1.1/libadb-android:3.1.1/; s/conscrypt-android:2.5.2/conscrypt-android:2.5.3/; s/minSdk = 26/minSdk = 30/' MobMouse7/app/build.gradle.kts
+          grep -n "libadb\|conscrypt\|minSdk" MobMouse7/app/build.gradle.kts
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
