@@ -10,14 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Descompactar
-        run: unzip -q MobMouse7-android.zip
-
-      - name: Corrigir versões das bibliotecas
+      - name: Descompactar o zip mais novo
         run: |
-          sed -i 's/libadb-android:2.1.1/libadb-android:3.1.1/; s/conscrypt-android:2.5.2/conscrypt-android:2.5.3/; s/minSdk = 26/minSdk = 30/' MobMouse7/app/build.gradle.kts
-          grep -n "libadb\|conscrypt\|minSdk" MobMouse7/app/build.gradle.kts
+          ZIP=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Usando: $ZIP"
+          unzip -q "$ZIP"
 
       - uses: actions/setup-java@v4
         with:
