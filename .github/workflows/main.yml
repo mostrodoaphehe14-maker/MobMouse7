@@ -17,7 +17,11 @@ jobs:
         run: |
           ZIP=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
           echo "Usando: $ZIP"
-          unzip -q "$ZIP"
+          unzip -q "$ZIP" -d projeto
+          PROJ=$(dirname "$(find projeto -name settings.gradle.kts | head -1)")
+          echo "Projeto em: $PROJ"
+          if [ ! -f "$PROJ/settings.gradle.kts" ]; then echo "Nao achei o projeto no zip. Arquivos:"; find projeto | head -60; exit 1; fi
+          echo "PROJ=$PROJ" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -34,11 +38,11 @@ jobs:
           gradle-version: 8.7
 
       - name: Compilar
-        working-directory: MobMouse7
+        working-directory: ${{ env.PROJ }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Guardar o APK
         uses: actions/upload-artifact@v4
         with:
           name: MobMouse7-APK
-          path: MobMouse7/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
